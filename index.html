@@ -43,11 +43,12 @@ header p{margin:6px 0 0;color:#c9d6ef;max-width:70ch;font-size:15px}
 .ver{font-size:13px;color:#9fb3d9}
 </style>
 <header>
-  <div class="top"><h1>GAP for Mechanisms</h1><span class="ver">Prototype v0.1 · DIL-X, National Chung Cheng University · <a href="https://github.com/DIL-X/THE-GAP" style="color:#c9d6ef">Source on GitHub</a></span></div>
-  <p>See the motion, check your hand analysis, then print it. Choose a mechanism or a gear pair, set its dimensions, and export printable parts with an assembly sheet.</p>
+  <div class="top"><h1>GAP for Mechanisms</h1><span class="ver">Prototype v0.2 · DIL-X, National Chung Cheng University · <a href="https://github.com/DIL-X/THE-GAP" style="color:#c9d6ef">Source on GitHub</a></span></div>
+  <p>See the motion, check your hand analysis, then print it. Choose a linkage, a gear pair or a cam, set its dimensions, and export printable parts with an assembly sheet.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-link" aria-selected="true" aria-controls="p-link">Linkages</button>
     <button role="tab" id="t-gear" aria-selected="false" aria-controls="p-gear">Gears</button>
+    <button role="tab" id="t-cam" aria-selected="false" aria-controls="p-cam">Cams</button>
   </div>
 </header>
 
@@ -196,7 +197,57 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
 </div>
 </section>
-<p class="sub" style="max-width:1440px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13px">Prototype for teaching. Gears are standard involute spur gears without profile shift; linkages are planar and rigid. Check every printed part before use.</p>
+
+<!-- ===================== CAMS ===================== -->
+<section class="tab" id="p-cam" role="tabpanel" aria-labelledby="t-cam" hidden>
+<div class="lay">
+  <div class="ctl">
+    <h2><b>1</b> Design the motion</h2>
+    <div class="g2">
+      <label style="grid-column:1/-1">Motion law<select id="c_law"><option value="cycloidal" selected>Cycloidal (smooth acceleration)</option><option value="poly345">3-4-5 polynomial</option><option value="harmonic">Simple harmonic</option></select></label>
+      <label>Lift h (mm)<input type="number" id="c_h" value="15" min="1" step="1"></label>
+      <label>Rise angle (°)<input type="number" id="c_rise" value="120" min="10" step="5"></label>
+      <label>Dwell after rise (°)<input type="number" id="c_d1" value="60" min="0" step="5"></label>
+      <label>Return angle (°)<input type="number" id="c_ret" value="120" min="10" step="5"></label>
+      <label><span><span class="sw" style="background:var(--crank)"></span>Base circle r<sub>b</sub> (mm)</span><input type="number" id="c_rb" value="20" min="5" step="1"></label>
+      <label><span><span class="sw" style="background:var(--rocker)"></span>Roller radius r<sub>r</sub> (mm)</span><input type="number" id="c_rr" value="6" min="1" step="0.5"></label>
+      <label style="grid-column:1/-1">Cam speed (rpm)<input type="number" id="c_n" value="60" step="1"></label>
+    </div>
+    <p id="c_dwell2" style="margin:0;font-size:13px;color:var(--mute)"></p>
+    <h2><b>2</b> Check it</h2>
+    <div class="chk" id="cchecks"></div>
+    <h2><b>3</b> Drive it</h2>
+    <label><span>Cam angle θ = <span id="cangv">60</span>°</span><input type="range" id="cang" min="0" max="359" step="1" value="60"></label>
+    <div class="row"><button class="btn pri" id="cplay">Play</button></div>
+  </div>
+  <div class="stage">
+    <div class="card">
+      <h3>Disc cam with translating roller follower</h3>
+      <p class="sub">The cam turns anticlockwise; the follower slides up and down in its guide. Dashed: base circle and pitch curve (path of the roller centre).</p>
+      <div class="fig big"><canvas id="cvCam" aria-label="Animated cam and follower"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Displacement, velocity, acceleration (SVA diagrams)</h3>
+      <p class="sub">The cursor follows the cam. Velocity and acceleration use your cam speed.</p>
+      <div class="fig" style="min-height:420px"><canvas id="cvSVA" aria-label="Displacement, velocity and acceleration diagrams"></canvas></div>
+      <div class="readout" id="creadout"></div>
+    </div>
+    <div class="card">
+      <h3>4 · Build it: printable cam, follower and assembly sheet</h3>
+      <p class="sub">Print the cam and follower, assemble them on the base plate, and measure the lift with a dial gauge or ruler every 30°.</p>
+      <div class="g2" style="max-width:480px;grid-template-columns:repeat(3,minmax(0,1fr))">
+        <label>Thickness (mm)<input type="number" id="c_t" value="6" step="0.5" min="2"></label>
+        <label>Pin Ø (mm)<input type="number" id="c_pd" value="3" step="0.5" min="2"></label>
+        <label>Clearance (mm)<input type="number" id="c_pc" value="0.3" step="0.05" min="0"></label>
+      </div>
+      <div class="row" id="camBtns" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="copyAsmC">Copy assembly sheet</button><button class="btn" id="dlAsmC">Download sheet (.txt)</button><span id="flashC" class="readout" role="status"></span></div>
+      <pre id="asmC" style="white-space:pre-wrap;font:14px/1.5 'Red Hat Text',system-ui;background:var(--panel);border-radius:10px;padding:12px;margin:12px 0 0"></pre>
+    </div>
+  </div>
+</div>
+</section>
+<p class="sub" style="max-width:1440px;margin:0 auto;padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:13px">Prototype for teaching. Gears are standard involute spur gears without profile shift; cams use a radial (zero-offset) roller follower; linkages are planar and rigid. Check every printed part before use.</p>
 </main>
 <script src="src/core.js"></script>
 <script src="src/ui.js"></script>

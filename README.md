@@ -3,7 +3,7 @@
 [![Live tool](https://img.shields.io/badge/live%20tool-dil--x.github.io%2FTHE--GAP-0b1f4b)](https://dil-x.github.io/THE-GAP/)
 [![tests](https://github.com/DIL-X/THE-GAP/actions/workflows/tests.yml/badge.svg)](https://github.com/DIL-X/THE-GAP/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-![Version](https://img.shields.io/badge/version-0.1.0-orange)
+![Version](https://img.shields.io/badge/version-0.2.0-orange)
 
 **G**raphical – **A**nalytical – **P**hysical: an open, browser-based teaching tool that helps mechanical engineering students *see* how mechanisms move, *check* their hand analysis, and *print* the mechanism to test it.
 
@@ -23,7 +23,7 @@ GAP links three views of the **same** mechanism so that students can move betwee
 | **Analytical** | Reads exact velocity and acceleration curves whose cursor follows the animation, and checks a hand-calculated value |
 | **Physical** | Exports printable STL parts with an assembly sheet, builds the mechanism, and compares its real motion with the prediction |
 
-## Features (v0.1)
+## Features (v0.2)
 
 **Linkages**
 - Four-bar linkage and slider–crank, with dimensions, coupler point and assembly branch as inputs
@@ -40,7 +40,17 @@ GAP links three views of the **same** mechanism so that students can move betwee
 - Meshing animation with pitch circles, base circles and the line of action
 - STL gears and base plate, with an assembly sheet
 
+**Cams** (new in v0.2)
+- Disc cam with a translating roller follower: rise, dwell, return and dwell angles, lift, base circle, roller radius and speed as inputs
+- Cycloidal, simple harmonic and 3-4-5 polynomial motion laws
+- Cam profile generated from the displacement diagram (pitch curve offset by the roller radius), animated with the follower
+- Displacement, velocity and acceleration (SVA) diagrams with a cursor that follows the cam
+- Checks for maximum pressure angle (≤ 30°), undercut (pitch-curve curvature against roller radius) and acceleration jumps
+- STL cam, roller, follower, base plate and guide rails, with an assembly sheet that lists the lift every 30° for a measured check
+
 ![GAP gear module: meshing involute spur gear pair with checks](docs/images/gears.png)
+
+![GAP cam module: disc cam with roller follower, SVA diagrams and assembly sheet](docs/images/cams.png)
 
 ## Use in the course
 
@@ -49,7 +59,7 @@ GAP is built for the four chapter groups of an undergraduate Mechanisms course. 
 | Chapter group | GAP module | Physical model |
 |---|---|---|
 | Structure, mobility, motion, linkages, position, velocity, acceleration | Linkages | Printed linkage kits |
-| Cams | Cams (planned, v0.2) | Printed and CNC-machined cams |
+| Cams | Cams | Printed and CNC-machined cams |
 | Gears | Gears | Printed and CNC-machined gear pairs |
 | Miscellaneous mechanisms | Intermittent mechanisms (planned) | Printed ratchet and Geneva models |
 
@@ -60,6 +70,7 @@ GAP is part of the teaching-practice project *Seeing How Mechanisms Move*, prepa
 Ready-to-print examples are in [`examples/`](examples):
 - `fourbar_crank_rocker_plate.stl`: crank–rocker four-bar (100 / 40 / 90 / 80 mm), all four links on one plate
 - `gear_pair_m2_z18_z36_plate.stl`: module 2, 18/36 teeth, with base plate
+- `cam_follower_cycloidal_plate.stl`: disc cam (cycloidal, lift 15 mm, rise 120° / dwell 60° / return 120° / dwell 60°, base circle 20 mm, roller 6 mm) with roller, follower, base plate and guide rails, 219 × 73 mm plate
 
 ## How it is checked
 
@@ -67,6 +78,7 @@ Every change runs automated tests ([`tests/core.test.js`](tests/core.test.js)) o
 - closed-form four-bar and slider–crank velocities agree with a numerical derivative of position
 - the velocity polygon closes (V<sub>A</sub> + V<sub>BA</sub> = V<sub>B</sub>) at every crank angle
 - Grashof classes, standard gear dimensions and contact ratio match textbook formulas
+- cam motion laws meet their boundary values (zero acceleration at the ends of a cycloidal rise) and the profile starts on the base circle
 - every exported STL part is a closed solid, ready for a slicer
 
 Run them locally with Node.js 18 or later:
@@ -79,7 +91,7 @@ node --test tests/core.test.js
 
 ```
 index.html            page layout and styles
-src/core.js           kinematics, involute gear geometry, triangulation, STL export
+src/core.js           kinematics, involute gears, cam profiles, triangulation, STL export
 src/ui.js             drawing, controls, downloads
 tests/core.test.js    automated checks
 examples/             ready-to-print STL files
@@ -88,8 +100,8 @@ docs/                 teaching guide and screenshots
 
 ## Roadmap
 
-- v0.2: cam–follower module (displacement diagram to cam profile), instant centres, acceleration polygon
-- v0.3: six-bar linkages, intermittent mechanisms (ratchet and pawl, Geneva wheel), gear profile shift
+- v0.2 (done): cam–follower module (displacement diagram to cam profile)
+- v0.3: offset and flat-faced followers, oscillating followers, instant centres, acceleration polygon, six-bar linkages, intermittent mechanisms (ratchet and pawl, Geneva wheel), gear profile shift
 - v0.4: 3MF multi-colour export, English / 中文 interface, anonymous usage logging for the course study (after ethics approval)
 
 Suggestions and student feedback are welcome through [Issues](https://github.com/DIL-X/THE-GAP/issues/new/choose).
@@ -98,7 +110,7 @@ Suggestions and student feedback are welcome through [Issues](https://github.com
 
 If you use GAP in teaching or research, please cite it (see [`CITATION.cff`](CITATION.cff) or the *Cite this repository* button):
 
-> Pratap, A. (2026). *GAP for Mechanisms: a Graphical–Analytical–Physical teaching tool for mechanisms* (Version 0.1.0) [Computer software]. DIL-X, National Chung Cheng University. https://github.com/DIL-X/THE-GAP
+> Pratap, A. (2026). *GAP for Mechanisms: a Graphical–Analytical–Physical teaching tool for mechanisms* (Version 0.2.0) [Computer software]. DIL-X, National Chung Cheng University. https://github.com/DIL-X/THE-GAP
 
 ## License
 
