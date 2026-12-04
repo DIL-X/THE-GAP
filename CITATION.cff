@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use GAP for Mechanisms in teaching or research, please cite it as below."
+title: "GAP for Mechanisms: a Graphical–Analytical–Physical teaching tool for mechanisms"
+type: software
+authors:
+  - family-names: Pratap
+    given-names: Ayush
+    affiliation: "DIL-X (Deep Intelligence Lab for X), Department of Mechanical Engineering, National Chung Cheng University, Taiwan"
+version: 0.1.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/DIL-X/THE-GAP"
+url: "https://dil-x.github.io/THE-GAP/"
+keywords:
+  - mechanisms
+  - kinematics
+  - engineering education
+  - velocity polygon
+  - involute gears
+  - 3D printing

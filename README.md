@@ -1,41 +1,105 @@
-# GAP for Mechanisms (prototype v0.1)
+# GAP for Mechanisms
 
-**G**raphical – **A**nalytical – **P**hysical teaching tool for the Mechanisms course, DIL-X, National Chung Cheng University.
+[![Live tool](https://img.shields.io/badge/live%20tool-dil--x.github.io%2FTHE--GAP-0b1f4b)](https://dil-x.github.io/THE-GAP/)
+[![tests](https://github.com/DIL-X/THE-GAP/actions/workflows/tests.yml/badge.svg)](https://github.com/DIL-X/THE-GAP/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-0.1.0-orange)
 
-Students choose a mechanism or a gear pair, see it move, check their hand analysis against the exact solution, and export printable parts with an assembly sheet.
+**G**raphical – **A**nalytical – **P**hysical: an open, browser-based teaching tool that helps mechanical engineering students *see* how mechanisms move, *check* their hand analysis, and *print* the mechanism to test it.
 
-## What it does
+**▶ Open the tool: https://dil-x.github.io/THE-GAP/** (no installation, works on laptops and phones)
 
-**Linkages tab**
-- Four-bar linkage and slider–crank, with link lengths, coupler point and assembly branch as inputs
-- Mobility check by the Grübler criterion, Grashof class, transmission angle, rocker swing or slider stroke
-- Animated mechanism with colour-coded links, coupler-point path and velocity arrows
-- Velocity polygon built step by step (the graphical method), synchronised with the animation
-- Curves of ω₃, ω₄, α₄, θ₄, coupler-point speed, or slider position, velocity and acceleration, with a cursor tied to the animation
-- STL export of every part (single parts or one print plate) and a printable assembly sheet
+![GAP linkage module: animated four-bar linkage, step-by-step velocity polygon and synchronised angular-velocity curve](docs/images/linkages.png)
 
-**Gears tab**
-- Involute spur gear pair from ISO 54 modules and ISO 53 basic rack (20°, or 14.5° / 25°), no profile shift
-- Pitch, tip, root and base diameters, centre distance, ratio, output speed, contact ratio
+## Why GAP?
+
+In Mechanisms, students learn each topic by an analytical method or a graphical method, usually as separate procedures on paper. Many can calculate an answer without a feel for the motion behind it. In the Fall 2026 mid-term of the EMI Mechanisms course at National Chung Cheng University, only 1 of 11 marked answers to the degree-of-freedom questions was correct, and nine of the ten errors came from misreading links and joints in the drawing, not from the formula.
+
+GAP links three views of the **same** mechanism so that students can move between them:
+
+| View | What the student does in GAP |
+|---|---|
+| **Graphical** | Watches the colour-coded linkage move; builds the velocity polygon step by step, as on paper |
+| **Analytical** | Reads exact velocity and acceleration curves whose cursor follows the animation, and checks a hand-calculated value |
+| **Physical** | Exports printable STL parts with an assembly sheet, builds the mechanism, and compares its real motion with the prediction |
+
+## Features (v0.1)
+
+**Linkages**
+- Four-bar linkage and slider–crank, with dimensions, coupler point and assembly branch as inputs
+- Mobility by the Grübler criterion, Grashof class, transmission angle, rocker swing or slider stroke
+- Animated mechanism with coupler-point path, crank path and velocity arrows
+- Velocity polygon in five steps: pole, V<sub>A</sub>, construction lines, intersection, read-off of ω₃ and ω₄
+- Curves of ω₃, ω₄, α₄, θ₄ and coupler-point speed, or slider position, velocity and acceleration
+- STL parts (single or on one print plate) and an assembly sheet with pin sizes, assembly order and a motion check
+
+**Gears**
+- Involute spur gear pair from ISO 54 modules and the ISO 53 basic rack (20°; 14.5° and 25° also available)
+- Pitch, tip, root and base diameters; centre distance; ratio; output speed; contact ratio
 - Checks for undercut, tooth-tip thickness and print-bed size
-- Animated meshing with pitch circles, base circles and the line of action
-- STL export of both gears and a base plate, plus an assembly sheet
+- Meshing animation with pitch circles, base circles and the line of action
+- STL gears and base plate, with an assembly sheet
 
-## Run it
+![GAP gear module: meshing involute spur gear pair with checks](docs/images/gears.png)
 
-It is one self-contained file, `index.html`. Open it in any modern browser, or publish it with GitHub Pages:
+## Use in the course
 
-1. Create a public repository on GitHub, for example `gap-mechanisms`.
-2. Upload `index.html` and this `README.md` to the repository root (**Add file → Upload files**, then **Commit changes**).
-3. Go to **Settings → Pages**. Under **Build and deployment**, set **Source** to *Deploy from a branch*, choose branch `main` and folder `/ (root)`, and click **Save**.
-4. After a minute or two the site is live at `https://<your-github-username>.github.io/gap-mechanisms/`.
+GAP is built for the four chapter groups of an undergraduate Mechanisms course. See the [teaching guide](docs/TEACHING_GUIDE.md) for how each group uses it in class.
 
-## Method notes
+| Chapter group | GAP module | Physical model |
+|---|---|---|
+| Structure, mobility, motion, linkages, position, velocity, acceleration | Linkages | Printed linkage kits |
+| Cams | Cams (planned, v0.2) | Printed and CNC-machined cams |
+| Gears | Gears | Printed and CNC-machined gear pairs |
+| Miscellaneous mechanisms | Intermittent mechanisms (planned) | Printed ratchet and Geneva models |
 
-- Four-bar velocities use the closed-form loop-closure solution; accelerations come from a central difference over 1° steps of crank angle at constant ω₂.
-- Gear tooth flanks are exact involutes; teeth are thinned by half the backlash on each side at the pitch circle.
-- Parts are flat extrusions. Pin holes are the pin diameter plus a clearance that should be calibrated on the printer used.
+GAP is part of the teaching-practice project *Seeing How Mechanisms Move*, prepared for the Ministry of Education (Taiwan) Teaching Practice Research Program, 2027.
 
-## Status
+## Try it without the browser
 
-Prototype for teaching and for the MOE Teaching Practice Research proposal. Planned next: six-bar linkages, cam–follower module, instant centres, acceleration polygon, 3MF multi-colour export, and usage logging for the research study.
+Ready-to-print examples are in [`examples/`](examples):
+- `fourbar_crank_rocker_plate.stl`: crank–rocker four-bar (100 / 40 / 90 / 80 mm), all four links on one plate
+- `gear_pair_m2_z18_z36_plate.stl`: module 2, 18/36 teeth, with base plate
+
+## How it is checked
+
+Every change runs automated tests ([`tests/core.test.js`](tests/core.test.js)) on GitHub Actions:
+- closed-form four-bar and slider–crank velocities agree with a numerical derivative of position
+- the velocity polygon closes (V<sub>A</sub> + V<sub>BA</sub> = V<sub>B</sub>) at every crank angle
+- Grashof classes, standard gear dimensions and contact ratio match textbook formulas
+- every exported STL part is a closed solid, ready for a slicer
+
+Run them locally with Node.js 18 or later:
+
+```bash
+node --test tests/core.test.js
+```
+
+## Project structure
+
+```
+index.html            page layout and styles
+src/core.js           kinematics, involute gear geometry, triangulation, STL export
+src/ui.js             drawing, controls, downloads
+tests/core.test.js    automated checks
+examples/             ready-to-print STL files
+docs/                 teaching guide and screenshots
+```
+
+## Roadmap
+
+- v0.2: cam–follower module (displacement diagram to cam profile), instant centres, acceleration polygon
+- v0.3: six-bar linkages, intermittent mechanisms (ratchet and pawl, Geneva wheel), gear profile shift
+- v0.4: 3MF multi-colour export, English / 中文 interface, anonymous usage logging for the course study (after ethics approval)
+
+Suggestions and student feedback are welcome through [Issues](https://github.com/DIL-X/THE-GAP/issues/new/choose).
+
+## Cite
+
+If you use GAP in teaching or research, please cite it (see [`CITATION.cff`](CITATION.cff) or the *Cite this repository* button):
+
+> Pratap, A. (2026). *GAP for Mechanisms: a Graphical–Analytical–Physical teaching tool for mechanisms* (Version 0.1.0) [Computer software]. DIL-X, National Chung Cheng University. https://github.com/DIL-X/THE-GAP
+
+## License
+
+Code: [MIT](LICENSE). Developed by Ayush Pratap and DIL-X (Deep Intelligence Lab for X), Department of Mechanical Engineering, National Chung Cheng University, Taiwan.
