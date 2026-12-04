@@ -65,3 +65,18 @@ test('STL export has one facet per triangle', () => {
   assert.equal((stl.match(/facet normal/g) || []).length, link.length);
   assert.ok(stl.startsWith('solid crank') && stl.trim().endsWith('endsolid crank'));
 });
+
+test('cam: cycloidal rise is smooth, closed STL, sensible pressure angle', () => {
+  const P = { rb: 20, rr: 6, h: 15, rise: 120, dwell1: 60, ret: 120, law: 'cycloidal' };
+  assert.ok(Math.abs(G.camMotion(P, 0).s) < 1e-9);
+  assert.ok(Math.abs(G.camMotion(P, 120).s - 15) < 1e-9);
+  assert.ok(Math.abs(G.camMotion(P, 60).s - 7.5) < 1e-9);
+  assert.ok(Math.abs(G.camMotion(P, 0).s2) < 1e-6 && Math.abs(G.camMotion(P, 120).s2) < 1e-6);
+  const pr = G.camProfile(P, 1);
+  const pa = Math.max(...pr.info.map(i => Math.abs(i.pa)));
+  assert.ok(pa > 20 && pa < 30);
+  const r = Math.hypot(...pr.prof[0]);
+  assert.ok(Math.abs(r - P.rb) < 1e-6);
+  const mesh = G.ringMesh(pr.prof, 1.65, 6);
+  assert.strictEqual(G.closedCheck(mesh), 0);
+});
