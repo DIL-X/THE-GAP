@@ -29,7 +29,15 @@ How to use GAP in an undergraduate Mechanisms course. Every topic follows the sa
 
 ### Group 2: cams
 
-Planned for v0.2. Until then, use GAP's printed-part workflow for cam models designed in CAD, and compare the measured follower displacement (dial gauge) with the designed displacement diagram.
+Open the **Cams** tab. A suggested 50-minute sequence:
+
+1. **Graphical (by hand first).** Students draw the displacement diagram for the given timing (for example rise 120°, dwell 60°, return 120°, dwell 60°, lift 15 mm) and lay out the cam profile by the inversion method: rotate the follower around the cam in 30° steps and mark the roller centre at r_b + r_r + s(θ).
+2. **Analytical.** In GAP, enter the same data and compare: the dashed pitch curve is the path of the roller centre they plotted; the SVA cursor gives s, v and a at each angle. Ask students to check one value by hand (for cycloidal motion, s at the mid-rise must be h/2).
+3. **Compare laws.** Switch between simple harmonic, cycloidal and 3-4-5 polynomial. Students explain why simple harmonic motion is flagged (acceleration jumps at the ends of the rise) and how this would feel in a fast machine.
+4. **Design trade-off.** Reduce the base circle until the pressure-angle check fails (above 30°), then raise the roller radius until the undercut check fails. Students write the rule they discovered.
+5. **Physical.** Print the cam kit (or machine the cam on the CNC from the same profile), assemble it, and measure the lift every 30° with a ruler or dial gauge against the table on the assembly sheet. Differences of more than about 0.5 mm usually point to print shrinkage, pin play or a follower that is off the cam centre line.
+
+A ready-to-print kit is in `examples/cam_follower_cycloidal_plate.stl`.
 
 ### Group 3: gears
 
