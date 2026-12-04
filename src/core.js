@@ -215,4 +215,52 @@ function closedCheck(mesh) {
   let bad = 0; for (const [k, n] of m) { const [u, v] = k.split('>'); if (n !== 1 || m.get(v + '>' + u) !== 1) bad++; }
   return bad;
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { fourbarPose, fourbarVel, couplerPoint, grashof, sliderPose, sliderVel, sweep, gearData, gearOutline, contactRatio, axisShape, capsuleTop, rectTop, extrude, gearMesh, toSTL, closedCheck, meshBounds, shiftMesh, earClip, area2, DEG };
+
+// ---------- Disc cam with radial translating roller follower ----------
+// Motion program: rise h over beta1, dwell d1, return over beta2, dwell for the rest (angles in degrees)
+function camLaw(law, x) {               // normalised rise: returns [s, s', s''] for x in [0,1], h = 1, beta = 1
+  if (law === 'harmonic') return [0.5 * (1 - Math.cos(Math.PI * x)), 0.5 * Math.PI * Math.sin(Math.PI * x), 0.5 * Math.PI * Math.PI * Math.cos(Math.PI * x)];
+  if (law === 'poly345') return [10 * x ** 3 - 15 * x ** 4 + 6 * x ** 5, 30 * x ** 2 - 60 * x ** 3 + 30 * x ** 4, 60 * x - 180 * x ** 2 + 120 * x ** 3];
+  const T = 2 * Math.PI;                 // cycloidal (default)
+  return [x - Math.sin(T * x) / T, 1 - Math.cos(T * x), T * Math.sin(T * x)];
+}
+function camMotion(C, deg) {              // follower displacement (mm) and derivatives per radian of cam angle
+  const th = ((deg % 360) + 360) % 360, h = C.h, b1 = C.rise, d1 = C.dwell1, b2 = C.ret;
+  const B1 = b1 * DEG, B2 = b2 * DEG;
+  if (th < b1) { const [s, s1, s2] = camLaw(C.law, th / b1); return { s: h * s, s1: h * s1 / B1, s2: h * s2 / (B1 * B1), stage: 'rise' }; }
+  if (th < b1 + d1) return { s: h, s1: 0, s2: 0, stage: 'dwell' };
+  if (th < b1 + d1 + b2) { const [s, s1, s2] = camLaw(C.law, (th - b1 - d1) / b2); return { s: h - h * s, s1: -h * s1 / B2, s2: -h * s2 / (B2 * B2), stage: 'return' }; }
+  return { s: 0, s1: 0, s2: 0, stage: 'dwell' };
+}
+// Cam frame: follower axis is +y when the cam angle is 0; the cam turns anticlockwise, so the follower sits at polar angle 90 deg - theta on the cam.
+function camProfile(C, step = 0.5) {
+  const pitch = [], prof = [], info = [];
+  const Rb = C.rb + C.rr;
+  for (let d = 0; d < 360; d += step) {
+    const m = camMotion(C, d), R = Rb + m.s, phi = Math.PI / 2 - d * DEG;
+    // tangent of the pitch curve w.r.t. cam angle theta (phi = pi/2 - theta, so dphi/dtheta = -1)
+    const dx = m.s1 * Math.cos(phi) + R * Math.sin(phi), dy = m.s1 * Math.sin(phi) - R * Math.cos(phi);
+    let nx = dy, ny = -dx; const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
+    const P = [R * Math.cos(phi), R * Math.sin(phi)];
+    if (nx * P[0] + ny * P[1] < 0) { nx = -nx; ny = -ny; }
+    pitch.push(P); prof.push([P[0] - C.rr * nx, P[1] - C.rr * ny]);
+    const pa = Math.atan2(m.s1, R) / DEG;                                    // pressure angle (no offset)
+    const rho = Math.pow(R * R + m.s1 * m.s1, 1.5) / (R * R + 2 * m.s1 * m.s1 - R * m.s2); // pitch-curve curvature radius (+ convex)
+    info.push({ deg: d, s: m.s, s1: m.s1, s2: m.s2, pa, rho });
+  }
+  // the follower moves anticlockwise in the cam frame only if reversed; return CCW outlines
+  return { pitch: pitch.slice().reverse(), prof: prof.slice().reverse(), info };
+}
+function ringMesh(outline, bore, t, dx = 0, dy = 0) {   // star-shaped CCW outline with a round bore
+  const tris = [];
+  for (let i = 0; i < outline.length; i++) {
+    const p = outline[i], q = outline[(i + 1) % outline.length];
+    const fp = Math.atan2(p[1], p[0]), fq = Math.atan2(q[1], q[0]);
+    const bp = [bore * Math.cos(fp), bore * Math.sin(fp)], bq = [bore * Math.cos(fq), bore * Math.sin(fq)];
+    tris.push([bp, p, q]);
+    if (Math.hypot(bp[0] - bq[0], bp[1] - bq[1]) > 1e-7) tris.push([bp, q, bq]);
+  }
+  return extrude(tris, t, dx, dy);
+}
+const circleOutline = (r, n = 64) => Array.from({ length: n }, (_, i) => [r * Math.cos(i * 2 * Math.PI / n), r * Math.sin(i * 2 * Math.PI / n)]);
+if (typeof module !== 'undefined' && module.exports) module.exports = { fourbarPose, fourbarVel, couplerPoint, grashof, sliderPose, sliderVel, sweep, gearData, gearOutline, contactRatio, axisShape, capsuleTop, rectTop, extrude, gearMesh, toSTL, closedCheck, meshBounds, shiftMesh, camLaw, camMotion, camProfile, ringMesh, circleOutline, earClip, area2, DEG };
