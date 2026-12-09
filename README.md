@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/gap_logo.png" alt="GAP: Graphical · Analytical · Physical, brought to you by DIL-X Lab, CCU" width="560"></p>
+
 # GAP for Mechanisms
 
 [![Live tool](https://img.shields.io/badge/live%20tool-dil--x.github.io%2FTHE--GAP-0b1f4b)](https://dil-x.github.io/THE-GAP/)

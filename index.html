@@ -28,6 +28,8 @@ h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;margin:0;line-height
 button,select,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.logo{background:#fff;border-radius:10px;padding:4px 8px;height:56px;width:auto;margin-right:14px;vertical-align:middle}
+.top{align-items:center}
 </style>
 </head>
 <body>
@@ -43,7 +45,7 @@ header p{margin:6px 0 0;color:#c9d6ef;max-width:70ch;font-size:15px}
 .ver{font-size:13px;color:#9fb3d9}
 </style>
 <header>
-  <div class="top"><h1>GAP for Mechanisms</h1><span class="ver">Prototype v0.2 · DIL-X, National Chung Cheng University · <a href="https://github.com/DIL-X/THE-GAP" style="color:#c9d6ef">Source on GitHub</a></span></div>
+  <div class="top"><h1><img class="logo" src="docs/images/gap_logo_small.png" alt="GAP logo: Graphical, Analytical, Physical, DIL-X Lab, CCU">GAP for Mechanisms</h1><span class="ver">Prototype v0.2 · DIL-X, National Chung Cheng University · <a href="https://github.com/DIL-X/THE-GAP" style="color:#c9d6ef">Source on GitHub</a></span></div>
   <p>See the motion, check your hand analysis, then print it. Choose a linkage, a gear pair or a cam, set its dimensions, and export printable parts with an assembly sheet.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-link" aria-selected="true" aria-controls="p-link">Linkages</button>
